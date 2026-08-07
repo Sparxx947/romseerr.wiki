@@ -5,6 +5,7 @@
 - [Konfiguration / Configuration](Configuration)
 - [Benutzerhandbuch / User Guide](User-Guide)
 - [Admin-Handbuch / Admin Guide](Admin-Guide)
+- [Designs / Themes](Designs)
 - [API](API)
 - [Architektur / Architecture](Architecture)
 - [Entwicklung / Development](Development)
