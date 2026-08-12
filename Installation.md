@@ -34,7 +34,7 @@ verwenden und dessen `.env`-URLs auf deine Hosts zeigen lassen.
 ```yaml
 services:
   romseerr:
-    image: ghcr.io/sparxx947/romseerr:latest   # oder :X.Y.Z
+    image: ghcr.io/sparxx947/romseerr:1.2.0-beta.1
     ports: ["8770:8770"]
     env_file: .env
     volumes:
@@ -42,6 +42,15 @@ services:
       - /pfad/zum/einwurfordner:/import
       - ./romseerr-config:/config
 ```
+
+> **`:latest` noch nicht benutzen.** Das Tag wird nur für **stabile** Fassungen gesetzt —
+> eine Vorabversion darf es nicht verschieben. Da bisher jeder Release eine Beta war, steht
+> `:latest` unverändert auf einem Bau vom **2026-08-07 07:33** (`bd87e6c`), also von **vor**
+> v1.0.0-beta.1. Wer ihm folgt, bekommt ein Abbild, das zu keinem Release gehört. Die
+> Versionsnummer nehmen, bis die erste stabile Fassung erscheint.
+>
+> *Do not use `:latest` yet: it is reserved for stable versions, none exists, and the tag
+> still points at a build predating v1.0.0-beta.1.*
 
 ## Volumes
 
