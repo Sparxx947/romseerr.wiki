@@ -1,46 +1,78 @@
 # Konfiguration / Configuration
 
 Alle Zugangsdaten/URLs kommen aus **Umgebungsvariablen** (`.env`, siehe `.env.example`).
-Nichts ist im Code hartkodiert. Viele Werte lassen sich zusätzlich in der Oberfläche
-(Admin → Einstellungen) überschreiben.
+Nichts ist im Code hartkodiert. Fast alles lässt sich zusätzlich in der Oberfläche
+(Admin → Einstellungen → Verbindungen) überschreiben; die Oberfläche gewinnt.
 
-## Wichtige Variablen
+*Everything comes from environment variables; nothing is hardcoded. Most values can also be
+overridden in Admin → Settings → Connections, and the UI wins over the environment.*
 
-| Variable | Zweck | Full-Stack | Standalone (Beispiel) |
-|---|---|---|---|
-| `SAB_URL` / `SAB_APIKEY` | SABnzbd (Usenet-Downloads) | `http://sabnzbd:8080` | `http://192.168.1.10:8081` |
-| `SAB_CAT` | isolierte SAB-Kategorie | `roms` | `roms` |
-| `PROWLARR_URL` / `PROWLARR_APIKEY` | Usenet-Suche (nur lesend) | `http://prowlarr:9696` | `http://192.168.1.10:9696` |
-| `PROWLARR_CATS` | Kategorie-IDs (1000 = Console) | `1000` | `1000` |
-| `IGDB_CLIENT_ID` / `IGDB_CLIENT_SECRET` | Cover, Beschreibungen, „beliebt" (optional) | — | [dev.twitch.tv](https://dev.twitch.tv/console) |
-| `ROMM_URL` / `ROMM_USER` / `ROMM_PASS` | RomM-Scan nach Import (optional) | `http://romm:8080` | `http://192.168.1.10:8998` |
-| `DISCORD_WEBHOOK` | Fallback-Benachrichtigung | — | — |
-| `JD_DL_BASE` | Download-Ordner **aus Sicht des JD-Containers** | `/output/rom-suche` | dito |
-| `PORT` | Web-Port | `8770` | `8770` |
-| `ROMSEERR_CONFIG` / `ROMSEERR_ROMS` | Datenpfade (selten nötig) | `/config` / `/roms` | dito |
+## Wichtige Variablen / key variables
 
-Ohne IGDB funktioniert die Suche weiter — nur Cover/Discover fehlen. Ohne SAB/Prowlarr fällt
-der Usenet-Zweig weg (reiner Archive.org-Betrieb bleibt möglich).
+| Variable | Zweck | *purpose* |
+|---|---|---|
+| `SAB_URL` / `SAB_APIKEY` / `SAB_CAT` | SABnzbd, isolierte Kategorie `roms` | Usenet downloads |
+| `PROWLARR_URL` / `PROWLARR_APIKEY` / `PROWLARR_CATS` | Usenet-Suche, **nur lesend** | Usenet search, read-only |
+| `IGDB_CLIENT_ID` / `IGDB_CLIENT_SECRET` | Cover, Beschreibungen, „beliebt" | artwork and metadata |
+| `ROMM_URL` / `ROMM_USER` / `ROMM_PASS` | RomM-Scan nach dem Import | library rescan after import |
+| `JD_DL_BASE` | Download-Ordner **aus Sicht von JDownloader** | as JDownloader sees it |
+| `JD_WATCH_HOST` / `JD_OUTPUT` | dieselbe Übergabe **aus Sicht des Hosts** | the host side of the same hand-off |
+| `IMPORT_SHARE_HOST` | Einwurfordner für den Massenimport | drop folder for bulk import |
+| `IA_ACCESS_KEY` / `IA_SECRET_KEY` | Archive.org-Schlüsselpaar | Archive.org S3 keys |
+| `RETROACHIEVEMENTS_KEY` | Achievement-Anzeige auf der Detailseite | achievements on the detail page |
+| `CATALOG_URLS` | Katalogquellen des Filehoster-Zweigs, eine URL je Zeile | catalogue sources, one URL per line |
+| `DL_PROXY` | Proxy für **Downloads** (nicht für die Suche) | proxy for downloads only |
+| `DISCORD_WEBHOOK` | Ersatz-Benachrichtigung | fallback notification |
 
-## Angebundene Dienste
+Ohne IGDB funktioniert die Suche weiter — nur Cover und „Entdecken" fehlen. Ohne
+SAB/Prowlarr fällt der Usenet-Zweig weg; reiner Archive.org-Betrieb bleibt möglich.
 
-| Dienst | Rolle | Wie genutzt |
+## Archive.org: eingeschränkte Titel / restricted items
+
+Manche Archive.org-Sammlungen (`loggedin`) geben ihre Dateien nur an angemeldete Konten
+heraus. Ohne Schlüssel bricht `aria2c` mit **Code 24** ab („HTTP authorization failed") —
+was ohne Erklärung wie ein kaputter Link aussieht.
+
+Deshalb: Schlüsselpaar unter <https://archive.org/account/s3.php> erzeugen und in
+Einstellungen → Verbindungen eintragen. Romseerr markiert Treffer aus solchen Sammlungen
+**schon in der Trefferliste** als eingeschränkt, solange kein Schlüssel hinterlegt ist.
+
+Ein Schlüssel ist einzeln widerrufbar, hat keine Sitzung, die nachts abläuft, und wird als
+Kopfzeile `Authorization: LOW <access>:<secret>` mitgegeben. Das Kontopasswort fasst
+Romseerr nie an.
+
+*Some collections only serve logged-in accounts; without keys aria2c fails with code 24,
+which looks like a dead link. Create a key pair at archive.org/account/s3.php. Romseerr
+marks such hits as restricted in the result list while no key is stored.*
+
+## Angebundene Dienste / connected services
+
+| Dienst | Rolle | Wie genutzt / how |
 |---|---|---|
 | **Prowlarr** | Usenet-Indexer-Suche | REST, **nur lesend** (`X-Api-Key`) |
-| **SABnzbd** | Usenet-Downloads | REST `addurl`, Kategorie `roms` |
+| **SABnzbd** | Usenet-Downloads | REST `addurl`, eigene Kategorie |
 | **JDownloader** | Filehoster-Downloads | `.crawljob` in `folderwatch/` |
-| **RomM** | Bibliothek/Cover/Spielen | teilt die Bibliothek; Scan-Trigger |
-| **Archive.org / IGDB** | Retro-Titel / Metadaten | öffentliche APIs |
+| **RomM** | Bibliothek, Cover, Spielen | teilt die Bibliothek; Scan-Auslöser |
+| **Archive.org** | Retro-Titel | öffentliche API, `aria2c` zum Laden |
+| **IGDB** | Metadaten | öffentliche API |
+| **Streaming-Host** | Spielen im Browser | siehe [Benutzerhandbuch](User-Guide) |
 
-## Speicherorte (unter `/config`)
+## Speicherorte unter `/config` / what lives in `/config`
 
-- `romseerr.db` — SQLite: `library` (Index), `meta`, `users`, `jobs`.
-- `settings.json`, `issues.json`, `maillog.json`, `push_subs.json`, `secret.key`, `vapid.json`.
+- `romseerr.db` — SQLite: `library` (Index), `meta`, `users`, `jobs`
+- `settings.json`, `issues.json`, `maillog.json`, `push_subs.json`, `secret.key`,
+  `vapid.json`
 
-**Sichere `/config`** (enthält Session-Secret, VAPID-Key, Benutzer-Hashes). Für Backups reicht
-das Verzeichnis `/config`.
+**Sichere `/config`** — dort liegen Sitzungsschlüssel, VAPID-Schlüssel und Benutzer-Hashes.
 
-## In der Oberfläche konfigurierbar (Admin → Einstellungen)
+*Back up `/config`: it holds the session secret, the VAPID key and the user hashes.*
 
-App-Name & Standardsprache, Discord/Telegram/Webhook/**SMTP**, Kontingente, Sperrliste,
-Benutzer & Rechte, **API-Key**. Siehe [Admin-Handbuch](Admin-Guide).
+## Geheimnisse und Berichte / secrets and reports
+
+Werte, die in `CONN_SECRET` stehen (API-Schlüssel, Passwörter, `ia_secret`), gibt die API
+**nie im Klartext** zurück — sie erscheinen maskiert. Wer die Einstellungen exportiert,
+bekommt dieselbe Maskierung. Das ist Absicht: Ein Export soll in einem Fehlerbericht
+landen dürfen.
+
+*Values listed in `CONN_SECRET` are never returned in clear text; exports are masked so
+they can safely go into a bug report.*

@@ -1,33 +1,67 @@
 # CI & Releases
 
+## Zweige / branches
+
+`main` ist der Standardzweig und trägt die Releases. **Entwickelt wird auf `dev`**; Pull
+Requests gehen gegen `dev` und wandern erst mit einem Release nach `main`.
+
+*`main` carries releases; development happens on `dev` and PRs target `dev`.*
+
 ## Merge-Gate
-`main` ist über ein **Ruleset** geschützt: Pull-Request-Pflicht (0 Reviews), **kein Force-Push**
-und **alle Status-Checks müssen grün sein**, bevor gemergt werden kann.
+
+`main` ist über ein **Ruleset** geschützt: Pull-Request-Pflicht (0 Reviews), **kein
+Force-Push**, **alle Status-Checks grün**.
 
 ## Workflows
+
 | Workflow | Jobs |
 |---|---|
-| **CI** | Lint (Ruff), Byte-Compile, Dockerfile-Lint (hadolint), Docker-Build, **Tests** (pytest + Inline-JS-Guard) |
-| **Security** | CodeQL, Bandit, Trivy (Deps/Secrets/Misconfig), Gitleaks, Dependency-Review (auf PRs) |
-| **release-please** | pflegt einen Release-PR (Version + Changelog), erstellt bei Merge Release + Tag |
-| **Publish image** | baut bei jedem Release ein Image nach `ghcr.io/sparxx947/romseerr` (`X.Y.Z`, `X.Y`, `latest`) |
-| **Dependabot** | wöchentliche Updates für docker, github-actions, pip |
+| **CI** | Lint (Ruff), Byte-Compile, Dockerfile-Lint (hadolint), Docker-Build, **Tests** (pytest + Inline-JS-Prüfung) |
+| **Security** | CodeQL, Bandit, Trivy (Deps/Secrets/Misconfig), Gitleaks, Dependency-Review |
+| **release-please** | pflegt einen Release-PR (Version + Changelog), erzeugt bei Merge Release + Tag |
+| **Publish image** | baut bei jedem Release nach `ghcr.io/sparxx947/romseerr` (`X.Y.Z`, `X.Y`, `latest`) |
+| **Dependabot** | wöchentlich für docker, github-actions, pip |
 
-**Pflicht-Checks** (müssen grün sein): Lint & compile, Dockerfile lint, Docker build, Tests,
-Bandit, Gitleaks, Trivy. CodeQL läuft mit, ist aber **advisory** (kein Blocker).
+**Pflicht-Checks:** Lint & compile, Dockerfile lint, Docker build, Tests, Bandit, Gitleaks,
+Trivy. CodeQL läuft mit, blockiert aber nicht.
+
+> **`.gitleaks.toml` muss auf beiden Zweigen liegen.** Ein PR gegen `main` scannt einen
+> Baum, der auf `main` beruht — die Konfiguration von `dev` gilt dort nicht. Ein PR kann
+> deshalb an seiner eigenen Gitleaks-Prüfung scheitern, obwohl auf `dev` alles grün war.
+>
+> *A PR against `main` scans a main-based tree, so `dev`'s allowlist does not apply.*
 
 ## Tests
-`tests/test_smoke.py` prüft **Verhalten** (Health, Normalisierung/Dedup, Index+DB, Sperrliste,
-Setup/Login, Auth), dass die **OpenAPI-Spec jede Route abdeckt** und mit `docs/openapi.yaml`
-in Sync ist, sowie dass das **eingebettete JavaScript gültig parst** (`node --check`). Letzteres
-fängt genau die Fehlerklasse, die reine Syntaxprüfung übersieht.
 
-## Release schneiden
-1. Feature-PRs mit Conventional Commits mergen.
-2. **release-please** öffnet/aktualisiert automatisch einen „chore(main): release X.Y.Z"-PR.
-3. Diesen PR mergen → Release + Tag entstehen → **Publish image** pusht das versionierte Image.
+`tests/test_smoke.py` prüft **Verhalten**: Health, Normalisierung und Deduplizierung, Index
+und DB, Sperrliste, Setup/Login, Auth, Plattform-Zuordnung, Einwurfordner. Dazu kommen
+Strukturprüfungen: dass die **OpenAPI-Spezifikation jede Route abdeckt** und mit
+`docs/openapi.yaml` übereinstimmt, dass das **eingebettete JavaScript gültig parst**
+(`node --check`), und dass **beide READMEs dieselben Abschnitte tragen**.
 
-## Ein Release zurückrollen / Gate lockern
-- Ruleset im Repo unter *Settings → Rules* bearbeiten/deaktivieren.
-- Die Merge-Gate-Voraussetzung (Branch-Schutz/Rulesets) verlangt ein **öffentliches Repo** oder
-  GitHub Pro.
+Wirkende Prüfungen laufen bewusst **nicht** gegen die Produktivinstanz. Aufrufe wie
+`save_users` **ersetzen** eine Liste, statt zu ergänzen — ein Testaufbau, der dorthin
+zeigt, löscht echte Konten.
+
+*Behaviour tests plus structural ones. Live-affecting checks never run against the
+production instance: calls like `save_users` replace a list rather than appending.*
+
+## Ein Release schneiden / cutting a release
+
+1. Feature-PRs mit Conventional Commits nach `dev` mergen.
+2. `dev` → `main` bringen.
+3. **release-please** öffnet/aktualisiert einen `chore(main): release X.Y.Z`-PR.
+4. Diesen PR mergen → Release + Tag → **Publish image** pusht das versionierte Image.
+
+**Releases werden nur auf ausdrückliche Ansage geschnitten.** Der Release-PR bleibt bis
+dahin ein Entwurf und wird nicht nebenbei zusammengeführt.
+
+*Releases are cut only on explicit instruction; the release PR stays a draft until then.*
+
+## Zurückrollen / rolling back
+
+- Ein früheres Image ziehen: `ghcr.io/sparxx947/romseerr:X.Y.Z`, dann `docker rm` + `run`
+  (`docker restart` lädt kein neues Image).
+- `/config` bleibt dabei unangetastet — die Daten überleben einen Rücksprung der Version.
+- Gate lockern: Ruleset unter *Settings → Rules*. Branch-Schutz verlangt ein öffentliches
+  Repo oder GitHub Pro.

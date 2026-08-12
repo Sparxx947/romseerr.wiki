@@ -2,7 +2,9 @@
 
 Romseerr läuft als Docker-Container (Port **8770**). Es gibt zwei Wege.
 
-## Variante A — Full-Stack (empfohlen zum Ausprobieren)
+*Romseerr runs as a Docker container on port 8770. There are two routes.*
+
+## Variante A — Full-Stack / Option A — full stack
 
 Die `docker-compose.yml` im Repo bringt Romseerr **plus** den umliegenden Stack (SABnzbd,
 Prowlarr, FlareSolverr, JDownloader, RomM + MariaDB) mit.
@@ -19,14 +21,15 @@ docker compose up -d
 erzeugen und Indexer/Server einrichten → Keys in `.env` → `docker compose up -d` erneut →
 Romseerr öffnen und Admin anlegen.
 
-## Variante B — nur Romseerr (bestehender Stack)
+*The compose file brings the whole stack. Start it, create API keys in SABnzbd and
+Prowlarr, put them in `.env`, bring it up again, then open Romseerr and create the admin.*
+
+## Variante B — nur Romseerr / Option B — Romseerr only
 
 Wenn SABnzbd/Prowlarr/RomM schon laufen, nur den `romseerr`-Dienst aus der Compose-Datei
 verwenden und dessen `.env`-URLs auf deine Hosts zeigen lassen.
 
-### Fertiges Image aus GHCR
-
-Statt lokal zu bauen, kann das veröffentlichte Image gezogen werden:
+### Fertiges Image aus GHCR / prebuilt image
 
 ```yaml
 services:
@@ -36,24 +39,47 @@ services:
     env_file: .env
     volumes:
       - /pfad/zur/library/roms:/roms
+      - /pfad/zum/einwurfordner:/import
       - ./romseerr-config:/config
 ```
 
 ## Volumes
 
-| Container-Pfad | Zweck |
-|---|---|
-| `/config` | Datenbank (`romseerr.db`), Einstellungen, Keys — **persistent halten!** |
-| `/roms` | die ROM-Bibliothek (`/roms/<plattform>/…`), geteilt mit RomM/RetroNAS |
-| `/sab-complete`, `/jd-output`, `/jd-watch` | Übergabepunkte für Usenet-/Filehoster-Downloads |
+| Container-Pfad | Zweck | *purpose* |
+|---|---|---|
+| `/config` | Datenbank (`romseerr.db`), Einstellungen, Schlüssel — **persistent halten!** | database and settings — keep it |
+| `/roms` | die ROM-Bibliothek (`/roms/<plattform>/…`), geteilt mit RomM/RetroNAS | the shared library |
+| `/import` | **Einwurfordner** für den Massenimport (optional) | drop folder for bulk import |
+| `/sab-complete`, `/jd-output`, `/jd-watch` | Übergabepunkte für Usenet-/Filehoster-Downloads | hand-off points |
+
+> **Achtung bei den Host-Variablen.** Die Variablen, die im Compose einen **Host**-Pfad
+> einhängen, tragen `_HOST` im Namen: `JD_WATCH_HOST`, `IMPORT_SHARE_HOST`. Die App liest
+> im Container `/jd-watch` bzw. `/import`. Wer beides gleich benennt, reicht per
+> `env_file` den Host-Pfad in den Container durch — und Romseerr schreibt dann in einen
+> Pfad, den außen niemand sieht.
+>
+> *Variables that mount a host path carry `_HOST`; the app sees the container path. Naming
+> both the same passes the host path into the container through `env_file`, and Romseerr
+> writes somewhere nobody can see.*
 
 ## Reverse Proxy / HTTPS
 
-Für **Web-Push** (Benachrichtigungen im Browser) und die PWA-Installation muss Romseerr
-über **HTTPS** (oder `localhost`) erreichbar sein — dafür hinter einen TLS-Reverse-Proxy
-(Traefik, Caddy, NGINX Proxy Manager, …) hängen. Ohne HTTPS funktioniert alles außer Push/PWA.
+Für **Web-Push** und die PWA-Installation muss Romseerr über **HTTPS** (oder `localhost`)
+erreichbar sein — dafür hinter einen TLS-Reverse-Proxy hängen. Ohne HTTPS funktioniert
+alles außer Push/PWA.
 
-## Voraussetzungen im Image
+Romseerr kann auch **selbst** HTTPS sprechen: Zertifikat und Schlüssel unter
+Einstellungen → Verbindungen hinterlegen, dann läuft zusätzlich ein Listener auf 8443.
 
-Das Image enthält `unar` (Entpacken) und `aria2` (Archive.org-Downloads); Python-Abhängigkeiten
-stehen in `requirements.txt` (Flask, requests, pywebpush).
+*Web push and PWA install need HTTPS. Either put a TLS proxy in front, or upload a
+certificate in the settings — Romseerr then listens on 8443 as well.*
+
+## Was im Image steckt / what the image contains
+
+`unar` (Entpacken) und `aria2` (Archive.org-Downloads). Die Python-Abhängigkeiten stehen
+**exakt gepinnt** in `requirements.txt`, einschließlich der transitiven, und werden mit
+`--no-deps` installiert: Die Datei **ist** damit das Image. Was dort fehlt, fällt beim Bau
+auf und nicht im Betrieb.
+
+*Dependencies are pinned exactly, transitive closure included, installed with `--no-deps`
+so the file IS the image.*

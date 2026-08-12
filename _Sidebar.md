@@ -12,4 +12,6 @@
 - [CI & Releases](CI-and-Releases)
 - [Fehlerbehebung / Troubleshooting](Troubleshooting)
 
-[Repo](https://github.com/Sparxx947/romseerr) · [API-Doku (/api/docs)](https://github.com/Sparxx947/romseerr/blob/main/docs/API.md)
+[Repo](https://github.com/Sparxx947/romseerr) · [API-Doku / API docs](https://github.com/Sparxx947/romseerr/blob/dev/docs/API.md)
+
+*Alle Seiten sind zweisprachig (DE/EN). / All pages are bilingual.*
