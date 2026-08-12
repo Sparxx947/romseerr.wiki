@@ -54,3 +54,5 @@ streaming host, wishlist, coverage per platform, granular permissions, quotas, b
 notifications including web push, and a self-documenting API.*
 
 Details je Thema in den verlinkten Seiten.
+
+*Each topic is covered in detail on the linked pages.*

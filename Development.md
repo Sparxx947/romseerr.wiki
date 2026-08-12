@@ -62,6 +62,9 @@ Start. Der vollständige Code-Rundgang steht in `docs/ARCHITECTURE.md`.
 - **Doku zweisprachig** (DE + EN) — README, `docs/`, Changelog, dieses Wiki
 - **Keine Geheimnisse** committen (Gitleaks scannt jeden PR)
 
+*Conventional Commits in English, branch → PR → squash merge, documentation in German and
+English, and no secrets in commits — Gitleaks scans every PR.*
+
 ## Fallstricke / gotchas
 
 - **`_op(summary, tag, security, params, body, responses)`** — der **dritte** Parameter ist

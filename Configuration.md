@@ -27,6 +27,9 @@ overridden in Admin → Settings → Connections, and the UI wins over the envir
 Ohne IGDB funktioniert die Suche weiter — nur Cover und „Entdecken" fehlen. Ohne
 SAB/Prowlarr fällt der Usenet-Zweig weg; reiner Archive.org-Betrieb bleibt möglich.
 
+*Without IGDB search still works — only artwork and discover are missing. Without
+SAB/Prowlarr the Usenet branch drops out; running on Archive.org alone stays possible.*
+
 ## Archive.org: eingeschränkte Titel / restricted items
 
 Manche Archive.org-Sammlungen (`loggedin`) geben ihre Dateien nur an angemeldete Konten

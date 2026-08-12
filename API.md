@@ -47,6 +47,10 @@ the `PUBLIC` set are open.*
 - Geheime Einstellungswerte kommen **maskiert** zurück; Klartext nur über
   `/api/settings/connections/reveal`
 
+*JSON bodies; success is usually `{"ok": true}` and errors `{"error": "…"}` with a matching
+status. A missing permission gives 403, missing auth 401. `/api/forgot` answers generically so
+it cannot be used to probe for accounts, and secret settings come back masked.*
+
 ## Endpunkte nach Gruppen / endpoints by group
 
 | Gruppe | Beispiele |

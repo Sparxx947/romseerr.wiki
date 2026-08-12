@@ -7,7 +7,7 @@ Requests gehen gegen `dev` und wandern erst mit einem Release nach `main`.
 
 *`main` carries releases; development happens on `dev` and PRs target `dev`.*
 
-## Merge-Gate
+## Merge-Gate / the merge gate
 
 `main` ist über ein **Ruleset** geschützt: Pull-Request-Pflicht (0 Reviews), **kein
 Force-Push**, **alle Status-Checks grün**.
@@ -24,6 +24,9 @@ Force-Push**, **alle Status-Checks grün**.
 
 **Pflicht-Checks:** Lint & compile, Dockerfile lint, Docker build, Tests, Bandit, Gitleaks,
 Trivy. CodeQL läuft mit, blockiert aber nicht.
+
+*Required checks: lint and compile, Dockerfile lint, Docker build, tests, Bandit, Gitleaks,
+Trivy. CodeQL runs alongside but does not block.*
 
 > **`.gitleaks.toml` muss auf beiden Zweigen liegen.** Ein PR gegen `main` scannt einen
 > Baum, der auf `main` beruht — die Konfiguration von `dev` gilt dort nicht. Ein PR kann
