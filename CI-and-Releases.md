@@ -51,10 +51,23 @@ production instance: calls like `save_users` replace a list rather than appendin
 
 ## Ein Release schneiden / cutting a release
 
+**Der Release entsteht aus `dev`, nicht über `main`.** `release-please` läuft mit
+`target-branch: dev` (siehe `release-please-config.json` und den Workflow) und öffnet seinen
+PR **gegen `dev`**. Wer erst nach `main` bringt und dort einen Release-PR erwartet, wartet
+vergeblich.
+
 1. Feature-PRs mit Conventional Commits nach `dev` mergen.
-2. `dev` → `main` bringen.
-3. **release-please** öffnet/aktualisiert einen `chore(main): release X.Y.Z`-PR.
-4. Diesen PR mergen → Release + Tag → **Publish image** pusht das versionierte Image.
+2. **release-please** pflegt fortlaufend einen `chore(dev): release X.Y.Z`-PR. Er wird bei
+   jedem Push auf `dev` neu geschrieben — man muss ihn nicht anstoßen.
+3. Der PR ist ein **Entwurf** (`draft-pull-request: true`). GitHub verweigert das
+   Zusammenführen eines Entwurfs; ein Release kostet damit eine bewusste Handlung.
+4. Auf „bereit" setzen und zusammenführen → Tag + Release entstehen, und
+   `release-image.yml` wird als Job **desselben** Workflows aufgerufen (`workflow_call`),
+   nicht über `on: release`.
+
+*Releases are cut from `dev`: release-please runs with `target-branch: dev` and opens its PR
+against `dev`. The PR is a draft, so merging it is a deliberate act, and the image build is
+called from the same workflow rather than triggered by the release event.*
 
 **Releases werden nur auf ausdrückliche Ansage geschnitten.** Der Release-PR bleibt bis
 dahin ein Entwurf und wird nicht nebenbei zusammengeführt.
