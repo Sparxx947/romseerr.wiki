@@ -61,9 +61,36 @@ vergeblich.
    jedem Push auf `dev` neu geschrieben — man muss ihn nicht anstoßen.
 3. Der PR ist ein **Entwurf** (`draft-pull-request: true`). GitHub verweigert das
    Zusammenführen eines Entwurfs; ein Release kostet damit eine bewusste Handlung.
-4. Auf „bereit" setzen und zusammenführen → Tag + Release entstehen, und
-   `release-image.yml` wird als Job **desselben** Workflows aufgerufen (`workflow_call`),
-   nicht über `on: release`.
+4. Auf „bereit" setzen, dann **schließen und wieder öffnen** (siehe unten), und erst
+   danach zusammenführen → Tag + Release entstehen, und `release-image.yml` wird als Job
+   **desselben** Workflows aufgerufen (`workflow_call`), nicht über `on: release`.
+
+### Der Handgriff, ohne den nichts durchgeht
+
+GitHub löst für Ereignisse aus dem voreingestellten `GITHUB_TOKEN` **keine Workflows** aus.
+Das verhindert, dass ein Workflow sich selbst endlos anstößt — und trifft ausgerechnet den
+einen PR, der ein öffentliches Artefakt erzeugt:
+
+```
+$ gh pr checks 188
+no checks reported on the 'release-please--branches--dev' branch
+```
+
+`dev-ci-gate` verlangt acht Prüfungen, es erscheint keine, der Merge bleibt blockiert.
+**Schließen und wieder öffnen aus einem Benutzerkonto** löst die Auslöser erneut aus; danach
+laufen alle acht.
+
+**`gh pr merge --admin` ist der falsche Ausweg** — er übergeht die Prüfungen und erzeugt
+einen Release, der grün aussieht und nie geprüft wurde.
+
+Strukturell ließe sich das mit einem PAT oder einer GitHub-App für den Bot lösen, damit
+seine PRs unter einer Kennung entstehen, deren Ereignisse Workflows auslösen. Das kostet ein
+dauerhaftes Geheimnis — dieselbe Abwägung, die in `release-image.yml` schon einmal getroffen
+wurde. Offen als Issue #435.
+
+*GitHub fires no workflows for `GITHUB_TOKEN`-caused events, so the release PR — the one PR
+producing a public artefact — gets no checks at all. Closing and reopening it from a user
+account re-fires them. `--admin` would ship a release that was never checked.*
 
 *Releases are cut from `dev`: release-please runs with `target-branch: dev` and opens its PR
 against `dev`. The PR is a draft, so merging it is a deliberate act, and the image build is
