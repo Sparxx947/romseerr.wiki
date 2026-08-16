@@ -78,7 +78,18 @@ English, and no secrets in commits — Gitleaks scans every PR.*
   wacht darüber.
 - **SQLite-Verbindungen** immer über `contextlib.closing` schließen.
 - **Der Bytecode-Cache prüft auf ganze Sekunden.** Wird eine Datei zweimal innerhalb
-  derselben Sekunde geändert, laufen die Tests gegen die ältere Fassung. Testhelfer laden
+  derselben Sekunde geändert, laufen
+
+*EN: gotchas. **`_op(summary, tag, security, params, body, responses)`** — the **third**
+parameter is `security`, not `responses`; a dict in third place fails later with
+`TypeError: unhashable type: 'dict'` somewhere else entirely. **The JavaScript is checked, not
+just served**: `test_inline_js_parses` runs `node --check` over it, because a syntax error in
+`static/js/index.js` would otherwise disable the whole interface without any Python test
+noticing. **Static files are content-hashed**, so a template must not point at
+`/static/js/x.js` but use the helper — `test_pages_reference_external_assets_only` watches
+that. Always close **SQLite connections** through `contextlib.closing`. And **the bytecode
+cache works in whole seconds**: a file changed twice within the same second can be served from
+a stale cache.* die Tests gegen die ältere Fassung. Testhelfer laden
   Quellen deshalb mit `compile()` + `exec()` statt mit `SourceFileLoader`.
 - **Kommafehler in Mengen-Literalen sind stumm**: `{"ws" "wux"}` ergibt `{"wswux"}`, nicht
   zwei Einträge. Eine Wächterprüfung, die nur die Länge misst, sieht das nicht.

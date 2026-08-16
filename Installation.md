@@ -34,7 +34,7 @@ verwenden und dessen `.env`-URLs auf deine Hosts zeigen lassen.
 ```yaml
 services:
   romseerr:
-    image: ghcr.io/sparxx947/romseerr:1.2.0-beta.1
+    image: ghcr.io/sparxx947/romseerr:1.6.0
     ports: ["8770:8770"]
     env_file: .env
     volumes:
@@ -43,14 +43,19 @@ services:
       - ./romseerr-config:/config
 ```
 
-> **`:latest` noch nicht benutzen.** Das Tag wird nur für **stabile** Fassungen gesetzt —
-> eine Vorabversion darf es nicht verschieben. Da bisher jeder Release eine Beta war, steht
-> `:latest` unverändert auf einem Bau vom **2026-08-07 07:33** (`bd87e6c`), also von **vor**
-> v1.0.0-beta.1. Wer ihm folgt, bekommt ein Abbild, das zu keinem Release gehört. Die
-> Versionsnummer nehmen, bis die erste stabile Fassung erscheint.
+> **`:latest` folgt der neuesten stabilen Fassung.** Das war nicht immer so: In der
+> Beta-Zeit stand hier die Warnung, das Tag zeige auf einen Bau von *vor* v1.0.0-beta.1 —
+> es wird nur für **stabile** Releases gesetzt, und lange gab es keinen. Seit v1.0.0 gibt es
+> welche; nachgeprüft am 2026-08-16 zeigt `:latest` auf **1.6.0**.
 >
-> *Do not use `:latest` yet: it is reserved for stable versions, none exists, and the tag
-> still points at a build predating v1.0.0-beta.1.*
+> Für eine Maschine, die sich nicht unter dir bewegen soll, ist die **Versionsnummer**
+> trotzdem die bessere Wahl — sonst holt das nächste `docker compose pull` eine neue
+> Hauptfassung, ohne dass jemand danach gefragt hat.
+>
+> *`:latest` follows the newest stable release. During the beta phase it pointed at a build
+> predating v1.0.0-beta.1, because the tag is only set for stable releases and there were
+> none; verified on 2026-08-16 it now points at 1.6.0. Pin the version anyway on a machine
+> you do not want moving under you.*
 
 ## Volumes
 
