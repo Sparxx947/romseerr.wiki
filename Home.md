@@ -13,6 +13,8 @@ them into a ROM library.
 > **orchestriert** vorhandene Werkzeuge (Prowlarr, SABnzbd, JDownloader, RomM). /
 > Romseerr orchestrates existing tools rather than reimplementing them.
 
+![Romseerr — Startseite](https://raw.githubusercontent.com/Sparxx947/romseerr/main/docs/img/11-entdecken.webp)
+
 ## Schnelleinstieg / Quick links
 
 | Ich möchte … | Seite |

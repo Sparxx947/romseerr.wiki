@@ -71,6 +71,18 @@ services:
 > both the same passes the host path into the container through `env_file`, and Romseerr
 > writes somewhere nobody can see.*
 
+## Der erste Start / the first run
+
+| Anmeldung — der erste Aufruf legt den Admin an | Assistent — verbindet die Dienste Schritt für Schritt |
+|---|---|
+| ![Anmeldung](https://raw.githubusercontent.com/Sparxx947/romseerr/main/docs/img/01-anmeldung.webp) | ![Einführungstour](https://raw.githubusercontent.com/Sparxx947/romseerr/main/docs/img/08-einfuehrungstour.webp) |
+
+Der Assistent lässt sich überspringen; alles darin steht später unter **Einstellungen →
+Verbindungen**. Er erscheint, solange keine Verbindung eingerichtet ist.
+
+*The wizard can be skipped — everything in it is available later under Settings →
+Connections. It keeps appearing while no connection is configured.*
+
 ## Reverse Proxy / HTTPS
 
 Für **Web-Push** und die PWA-Installation muss Romseerr über **HTTPS** (oder `localhost`)

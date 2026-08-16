@@ -9,22 +9,39 @@ wie man **ein eigenes Design hinzufügt**.
 **Settings → General → Default design**; each user can pick a personal one in their
 **Profile**. This page explains the system and how to **add your own design**.*
 
-## Die drei mitgelieferten Designs / The three built-in designs
+## Die vier mitgelieferten Designs / The four built-in designs
+
+| | |
+|---|---|
+| **Seerr** — dunkel & poliert, lila Akzent (Standard) | **Glas** — transluzente Flächen mit Blur, Cyan-Akzent |
+| ![Seerr](https://raw.githubusercontent.com/Sparxx947/romseerr/main/docs/img/09-design-seerr.webp) | ![Glas](https://raw.githubusercontent.com/Sparxx947/romseerr/main/docs/img/09-design-glas.webp) |
+| **Klar** — flach & minimal, Haarlinien, blauer Akzent | **Aurora** — Navigation oben, warmer Akzent |
+| ![Klar](https://raw.githubusercontent.com/Sparxx947/romseerr/main/docs/img/09-design-klar.webp) | ![Aurora](https://raw.githubusercontent.com/Sparxx947/romseerr/main/docs/img/09-design-aurora.webp) |
 
 | Schlüssel / key | Name | Look |
 |---|---|---|
 | `seerr` | Seerr | dunkel & poliert, lila Akzent (Standard) / dark & polished, purple accent (default) |
 | `glass` | Glas / Glass | Glassmorphism: Farbverlauf-Hintergrund, transluzente Panels mit Blur, Cyan-Akzent / gradient backdrop, translucent blurred panels, cyan accent |
 | `clean` | Klar / Clean | flach & minimal, Haarlinien, blauer Akzent, Rand-Markierung statt gefüllter Navigation / flat & minimal, hairlines, blue accent, edge-marked nav |
+| `aurora` | Aurora | **Navigation waagerecht oben** statt links, warmer Rot-Orange-Akzent, Hero-Fläche auf der Startseite / horizontal top navigation, warm accent, hero area |
+
+**Aurora ist der Sonderfall, an dem sich zeigt, ob eine Farbe wirklich eine Variable ist.**
+Es ist das einzige Design, das die Navigation von links nach oben legt, und das einzige mit
+einem warmen Akzent — ein fest eingetragenes Violett steht dort falsch, ohne dass irgendwo
+etwas kaputtgeht. Wer ein Design ergänzt, prüft neue Farben deshalb zuerst gegen Aurora.
+
+*Aurora is the case that shows whether a colour is really a variable: the only theme with
+the navigation on top and a warm accent, so a hard-coded violet sits wrong there without
+anything visibly breaking. Check new colours against Aurora first.*
 
 ## Wie es funktioniert / How it works
 
-Das Design steckt **ausschließlich im CSS** (im `<style>`-Block der `PAGE`-Konstante in
-`app.py`) — es gibt keinen Build-Schritt. Die großen Flächen sind über **CSS-Variablen**
+Das Design steckt **ausschließlich im CSS** — seit #73 in `static/css/index.css`, nicht
+mehr im `<style>`-Block von `app.py`. Es gibt keinen Build-Schritt. Die großen Flächen sind über **CSS-Variablen**
 gesteuert:
 
-*The design lives **entirely in CSS** (inside the `<style>` block of the `PAGE` constant in
-`app.py`) — there is no build step. The main surfaces are driven by **CSS variables**:*
+*The design lives **entirely in CSS** — in `static/css/index.css` since #73, no longer
+inside a `<style>` block in `app.py`. There is no build step. The main surfaces are driven by **CSS variables**:*
 
 ```css
 :root{
@@ -60,7 +77,13 @@ Am Beispiel eines Designs `nord`:
 *Using a `nord` design as example:*
 
 **1. Schlüssel registrieren / register the key** — in `app.py` die Python-Konstante und die
-JS-Liste ergänzen (beide müssen übereinstimmen):
+JS-Liste ergänzen. **Beide müssen übereinstimmen, und das ist kein Formalismus:** Genau hier
+ist Aurora einmal durchgefallen (#750). Es stand nur in der JS-Liste, also ließ es sich
+wählen, aber nicht speichern — die Server-Validierung verwarf den unbekannten Wert still zu
+`""` und antwortete trotzdem mit `200`. Aufgefallen ist es lange nicht, weil das Design
+zusätzlich in `localStorage` steht und im wählenden Browser deshalb stehen blieb.
+`test_the_theme_list_matches_the_frontend` vergleicht die Listen seither in beide
+Richtungen.
 
 ```python
 DESIGNS = ("seerr", "glass", "clean", "nord")   # Python (Server-Validierung)

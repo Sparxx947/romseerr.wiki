@@ -53,6 +53,14 @@ it cannot be used to probe for accounts, and secret settings come back masked.*
 
 ## Endpunkte nach Gruppen / endpoints by group
 
+![Redoc unter /api/docs](https://raw.githubusercontent.com/Sparxx947/romseerr/main/docs/img/41-api-docs.webp)
+
+Die Liste unten ist eine Übersicht. **Maßgeblich ist `/api/docs`** — sie wird aus
+`app.OPENAPI` erzeugt und kann deshalb nicht veralten.
+
+*The list below is an overview; `/api/docs` is the reference, generated from `app.OPENAPI`.*
+
+
 | Gruppe | Beispiele |
 |---|---|
 | System | `GET /health`, `/metrics`, `/api/version`, `/api/auth/status`, `/api/config/warnings` |

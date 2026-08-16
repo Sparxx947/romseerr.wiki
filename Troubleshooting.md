@@ -95,6 +95,26 @@ or DLC instead of a game → title IDs `0x0004000E` and `0x0004008C` do not boot
 and are refused with a reason. Format not bootable → an archive has to be extracted first;
 the card says which case applies.*
 
+## Der Controller kommt im Stream nicht an / the gamepad never reaches the stream
+
+![Gamepad-Prüfseite](https://raw.githubusercontent.com/Sparxx947/romseerr/main/docs/img/40-gamepad-pruefung.webp)
+
+`https://<host>:<HTTPS_PORT>/gamepad-check.html` beantwortet die eine Frage, die den Fehler
+halbiert: **Sieht ihn der Browser überhaupt?**
+
+- **Ja** → Rechner und Browser sind in Ordnung, der Fehler liegt an der Stream-Seite oder
+  der Übertragung.
+- **Nein** → auf dem Streaming-Host kann nichts ankommen. Dort zu suchen wäre vergeudet.
+
+**Die Reihenfolge ist nicht naheliegend:** Erst die Seite anklicken (Fokus), dann eine
+**Taste am Controller drücken**. Die Gamepad-API meldet aus Datenschutzgründen nichts,
+bevor das passiert ist — ein angeschlossener, unberührter Controller ist für den Browser
+unsichtbar. Das Bild oben zeigt genau diesen Zustand: drei Zeilen „ja", null Pads.
+
+*The check page answers the one question that halves the problem: does the browser see it
+at all? The order is not obvious — click the page for focus, then press a button, because
+the Gamepad API reports nothing until then.*
+
 ## Container zeigt alten Stand nach dem Update / the container still shows the old build
 
 `docker restart` lädt **kein** neues Image. Nach einem Image-Update `docker rm` + `run`

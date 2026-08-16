@@ -4,6 +4,8 @@ Der Admin-Bereich liegt unter **⚙️ Einstellungen** (nur für Admins sichtbar
 
 ## Benutzer & Rechte / users and permissions
 
+![Benutzerverwaltung](https://raw.githubusercontent.com/Sparxx947/romseerr/main/docs/img/23-set-benutzer.webp)
+
 Statt nur Rollen gibt es **granulare Rechte** (Admins haben implizit alle):
 
 | Recht | Erlaubt | *allows* |
@@ -19,6 +21,8 @@ Statt nur Rollen gibt es **granulare Rechte** (Admins haben implizit alle):
 **Freigabe-Ablauf:** Anfragen von Nutzern ohne `autoapprove` landen als **pending**.
 
 ## Massenimport / bulk import
+
+![Einwurfordner](https://raw.githubusercontent.com/Sparxx947/romseerr/main/docs/img/26-set-einwurf.webp)
 
 Der Einwurfordner (`IMPORT_SHARE_HOST` → im Container `/import`) nimmt ROMs auf, die nicht
 über eine Anfrage kommen — eine ganze Sammlung, ein Karton alter Downloads, ein Ordner vom
@@ -56,6 +60,8 @@ Optional X Anfragen pro Y Tage. Nutzer mit `quota_exempt` sind ausgenommen.
 
 ## Sperrliste / blocklist
 
+![Sperrliste](https://raw.githubusercontent.com/Sparxx947/romseerr/main/docs/img/24-set-sperrliste.webp)
+
 Stichwörter; passende Titel werden aus Suche und Startseite gefiltert (Teilstring,
 Groß-/Kleinschreibung egal).
 
@@ -63,6 +69,8 @@ Groß-/Kleinschreibung egal).
 case-insensitive.*
 
 ## Verbindungen / connections
+
+![Verbindungen](https://raw.githubusercontent.com/Sparxx947/romseerr/main/docs/img/22-set-verbindungen.webp)
 
 Alle Zugangsdaten (SABnzbd, Prowlarr, IGDB, RomM, Archive.org, RetroAchievements,
 Streaming-Hosts) stehen hier und **überschreiben die Umgebung**. Geheime Werte werden
@@ -87,6 +95,8 @@ and roll back emulators. An unreachable host counts as having no capabilities.*
 
 ## Benachrichtigungen / notifications
 
+![Benachrichtigungen](https://raw.githubusercontent.com/Sparxx947/romseerr/main/docs/img/21-set-benachrichtigungen.webp)
+
 Discord (global), Telegram, generischer Webhook, **E-Mail bei Verfügbarkeit** (SMTP, mit
 Testmail), persönlicher Discord-Webhook je Nutzer, **Web-Push** (HTTPS nötig),
 **Mail-Protokoll** (Zeit, Empfänger, Betreff, Erfolg/Fehler).
@@ -96,6 +106,8 @@ per-user Discord webhook, web push (needs HTTPS), and a mail log.*
 
 ## Abdeckung / coverage
 
+![Abdeckung je Plattform](https://raw.githubusercontent.com/Sparxx947/romseerr/main/docs/img/05-abdeckung.webp)
+
 Zeigt je Plattform, wie viel der bekannten Titel in der Bibliothek liegt, und listet die
 fehlenden auf. Grundlage ist der Katalog, nicht eine Schätzung.
 
@@ -104,12 +116,42 @@ missing. It is based on the catalogue, not an estimate.*
 
 ## Dienste-Status, Protokoll, Wartung / status, log, maintenance
 
+![Logs und Wartung](https://raw.githubusercontent.com/Sparxx947/romseerr/main/docs/img/28-set-wartung.webp)
+
 Erreichbarkeit und Version der angebundenen Dienste; die letzten Protokollzeilen; Statistik;
 **Cache leeren**, **neu indexieren**, **fertige Anfragen entfernen**. Unter **Reste** stehen
 Dateien, die ein Import zurückgelassen hat.
 
 *Reachability and version of the connected services, the last log lines, statistics, and the
 maintenance actions. Leftovers lists files a failed import left behind.*
+
+## Bibliothek organisieren / library organiser
+
+![Bibliothek organisieren](https://raw.githubusercontent.com/Sparxx947/romseerr/main/docs/img/27-set-organisieren.webp)
+
+Der Umbau sortiert die Bibliothek so, dass **RomM, Romseerr und RetroNAS dasselbe sehen** —
+drei Programme, die bis dahin drei Zählweisen hatten. Er läuft über Stunden, verschiebt
+Dateien und ist deshalb der eingreifendste Knopf der Oberfläche.
+
+Drei Dinge, die man vorher wissen sollte:
+
+- **Diese Ansicht startet nichts von allein.** Sie zeigt, was gerade läuft und was zuletzt
+  lief. Gestartet wird ausdrücklich, mit Bestätigung.
+- **Ein Testlauf verschiebt nichts** und hinterlässt auch keinen Wiederaufsetzpunkt — er
+  rechnet nur durch, was passieren würde.
+- **Jede Aktion steht als Zeile in einem Protokoll, und jedes Protokoll ist ein Rückweg.**
+  Ein Umbau lässt sich damit zurücknehmen, auch teilweise.
+
+Ein Neustart des Containers bricht einen laufenden Umbau ab. Das kostet keine Arbeit: Der
+nächste Lauf setzt dort fort, wo dieser stand. Die geschätzte Restzeit rechnet aus dem
+bisherigen Tempo hoch — Plattformen sind sehr verschieden groß, sie ist eine Orientierung
+und kein Versprechen.
+
+*The organiser rearranges the library so RomM, Romseerr and RetroNAS agree on what is
+there. It moves files and runs for hours, so: this view starts nothing by itself, a dry run
+moves nothing and leaves no resume point, and every action is a line in a log that doubles
+as the way back. Restarting the container aborts a run without losing work — the next one
+resumes where it stopped.*
 
 ## API-Schlüssel / API key
 

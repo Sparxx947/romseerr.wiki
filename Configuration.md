@@ -50,6 +50,9 @@ marks such hits as restricted in the result list while no key is stored.*
 
 ## Angebundene Dienste / connected services
 
+![Verbindungen in den Einstellungen](https://raw.githubusercontent.com/Sparxx947/romseerr/main/docs/img/22-set-verbindungen.webp)
+
+
 | Dienst | Rolle | Wie genutzt / how |
 |---|---|---|
 | **Prowlarr** | Usenet-Indexer-Suche | REST, **nur lesend** (`X-Api-Key`) |
