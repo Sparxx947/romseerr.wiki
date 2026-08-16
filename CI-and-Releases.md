@@ -64,6 +64,17 @@ vergeblich.
 4. Auf „bereit" setzen, dann **schließen und wieder öffnen** (siehe unten), und erst
    danach zusammenführen → Tag + Release entstehen, und `release-image.yml` wird als Job
    **desselben** Workflows aufgerufen (`workflow_call`), nicht über `on: release`.
+*EN: cutting a release. **The release comes out of `dev`, not through `main`** —
+`release-please` runs with `target-branch: dev` and opens its PR **against `dev`**, so waiting
+for a release PR on `main` waits forever. Merge feature PRs with Conventional Commits into
+`dev`; release-please keeps a `chore(dev): release X.Y.Z` PR rewritten on every push, so it
+never needs prodding. That PR is a **draft**, which GitHub refuses to merge — a release
+therefore costs a deliberate act. Mark it ready, then **close and reopen it** (see below), and
+only then merge: the tag and release appear, and `release-image.yml` runs as a job of the
+**same** workflow through `workflow_call` rather than on the release event. **Expect to do the
+close-and-reopen more than once**: every further merge into `dev` makes release-please rewrite
+the branch, and the checks are gone again.*
+
 
 ### Der Handgriff, ohne den nichts durchgeht
 
@@ -98,17 +109,6 @@ called from the same workflow rather than triggered by the release event.*
 
 **Releases werden nur auf ausdrückliche Ansage geschnitten.** Der Release-PR bleibt bis
 dahin ein Entwurf und wird nicht nebenbei zusammengeführt.
-
-*EN: cutting a release. **The release comes out of `dev`, not through `main`** —
-`release-please` runs with `target-branch: dev` and opens its PR **against `dev`**, so waiting
-for a release PR on `main` waits forever. Merge feature PRs with Conventional Commits into
-`dev`; release-please keeps a `chore(dev): release X.Y.Z` PR rewritten on every push, so it
-never needs prodding. That PR is a **draft**, which GitHub refuses to merge — a release
-therefore costs a deliberate act. Mark it ready, then **close and reopen it** (see below), and
-only then merge: the tag and release appear, and `release-image.yml` runs as a job of the
-**same** workflow through `workflow_call` rather than on the release event. **Expect to do the
-close-and-reopen more than once**: every further merge into `dev` makes release-please rewrite
-the branch, and the checks are gone again.*
 
 *Releases are cut only on explicit instruction; the release PR stays a draft until then.*
 
